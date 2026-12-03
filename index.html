@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Mobile PWA / Android App-like Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <title>SpeakFlow — Personal English Partner</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+
+        /* Mic pulse animation when listening */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 18px rgba(239, 68, 68, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .mic-listening {
+            animation: pulse-ring 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+
+        /* Smooth card entrance */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-[100dvh] flex flex-col overflow-hidden select-none">
+
+    <!-- Top App Header -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight text-white">SpeakFlow</h1>
+                <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                    Zero-Storage Private Session
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Settings Toggle Button -->
+            <button id="toggleSetupBtn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition active:scale-95 relative" title="Session Setup">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span id="keyStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-slate-900 absolute top-1.5 right-1.5"></span>
+            </button>
+
+            <!-- Clear / Reset Session Button -->
+            <button id="resetSessionBtn" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/30 transition active:scale-95">
+                Clear
+            </button>
+        </div>
+    </header>
+
+    <!-- Collapsible Setup Drawer (Session RAM Only) -->
+    <section id="setupPanel" class="bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-3.5 shrink-0 transition-all duration-200 z-10 shadow-xl">
+        <!-- Provider & API Key -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">1. Free AI Provider (RAM Only)</label>
+                <button id="helpKeyBtn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 underline">Where to get free key?</button>
+            </div>
+            
+            <!-- Help Tooltip Box -->
+            <div id="helpKeyBox" class="hidden bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 space-y-1.5">
+                <p><strong class="text-white">Google Gemini (Free):</strong> Visit <span class="text-indigo-400">aistudio.google.com</span> → Get API Key.</p>
+                <p><strong class="text-white">Groq (Super Fast & Free):</strong> Visit <span class="text-indigo-400">console.groq.com</span> → API Keys.</p>
+                <p class="text-emerald-400 pt-1">🔒 Privacy Note: Your key stays ONLY in temporary browser memory and vanishes as soon as you close or refresh.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="providerSelect" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
+                    <option value="gemini">Google Gemini (2.5 Flash)</option>
+                    <option value="groq">Groq (Llama 3.3 70B)</option>
+                </select>
+                <input type="password" id="apiKeyInput" placeholder="Paste your free API key here..." class="sm:col-span-2 bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 select-text" autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Correction Mode & Voice Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Correction Mode -->
+            <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">2. Correction Style</label>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+                    <button type="button" id="modeInstantBtn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
+                        Instant Fix
+                    </button>
+                    <button type="button" id="modeEndBtn" class="py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                        End Review
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voice Accent & Auto-Speak -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">3. AI Voice</label>
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="autoSpeakToggle" checked class="rounded accent-indigo-500 w-4 h-4">
+                        Auto-Speak
+                    </label>
+                </div>
+                <div class="flex gap-2">
+                    <select id="voiceAccentSelect" class="w-full bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="en-IN">English (India)</option>
+                        <option value="en-US">English (US)</option>
+                        <option value="en-GB">English (UK)</option>
+                    </select>
+                    <select id="voiceSpeedSelect" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="0.85">0.85x Slow</option>
+                        <option value="1.0" selected>1.0x Normal</option>
+                        <option value="1.15">1.15x Fast</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button id="saveSetupBtn" type="button" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/20 transition active:scale-[0.99]">
+            Start Discussion Session
+        </button>
+    </section>
+
+    <!-- Custom In-App Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="hidden mx-4 mt-2 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between shadow-lg z-30 transition-all">
+        <span id="toastText"></span>
+        <button id="closeToastBtn" class="ml-3 opacity-75 hover:opacity-100 font-bold">✕</button>
+    </div>
+
+    <!-- Main Discussion Stream -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 select-text">
+        <!-- Welcome Empty State -->
+        <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center max-w-sm mx-auto space-y-4 py-6">
+            <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-indigo-400 shadow-inner">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h2 class="text-lg font-bold text-white">Start Any Topic You Like</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Tap the mic below and start talking about your day, work, movies, or any idea. Mix Hindi words if you get stuck—I will understand and help you improve!
+                </p>
+            </div>
+            <!-- Quick Topic Starters -->
+            <div class="w-full pt-2 space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Or tap a topic to begin:</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" class="topic-chip px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition active:scale-95">
+                        "Let's discuss my daily routine"
+                    </button>
+                    <button type="button" class="topic-chip px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition active:scale-95">
+                        "Practice for a job interview"
+                    </button>
+                    <button type="button" class="topic-chip px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition active:scale-95">
+                        "Talk about technology & AI"
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- End & Review Action Bar (Visible in End Review Mode when turns > 0) -->
+    <div id="endReviewBar" class="hidden px-4 py-2 bg-slate-900/90 border-t border-slate-800 flex items-center justify-between shrink-0">
+        <span class="text-xs text-slate-400">Finished practicing?</span>
+        <button id="generateReviewBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition active:scale-95">
+            End & Review My Mistakes
+        </button>
+    </div>
+
+    <!-- Bottom Voice & Input Dock -->
+    <footer class="bg-slate-900 border-t border-slate-800 px-4 pt-3 pb-5 shrink-0 space-y-3">
+        <!-- Live Transcript / Editable Text Box -->
+        <div class="flex items-end gap-2">
+            <div class="flex-1 bg-slate-800/90 border border-slate-700 rounded-2xl px-3.5 py-2 focus-within:border-indigo-500 transition">
+                <textarea id="transcriptInput" rows="1" placeholder="Speak with mic or type here..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none resize-none max-h-24 select-text"></textarea>
+            </div>
+            <button id="sendTextBtn" type="button" class="p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition active:scale-95 shrink-0" title="Send">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Primary Ergonomic Mic & Stop TTS Controls -->
+        <div class="flex items-center justify-center gap-4">
+            <!-- Stop AI Speaking Button -->
+            <button id="stopSpeakBtn" type="button" class="hidden px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+                Stop Voice
+            </button>
+
+            <!-- Big Tap-to-Speak Button -->
+            <button id="micBtn" type="button" class="flex-1 max-w-xs py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-3 transition active:scale-95">
+                <svg id="micIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+                <span id="micBtnLabel">Tap to Speak</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * SpeakFlow - Stateless, Zero-Storage English Discussion Partner
+         * All state is kept strictly in volatile JavaScript variables (RAM).
+         * Nothing is written to localStorage, sessionStorage, IndexedDB, or cookies.
+         */
+        (() => {
+            // --- Volatile Session State (Clears completely on refresh/reset) ---
+            const sessionState = {
+                provider: 'gemini',
+                apiKey: '',
+                correctionMode: 'instant', // 'instant' | 'end'
+                autoSpeak: true,
+                accent: 'en-IN',
+                speed: 1.0,
+                isListening: false,
+                isProcessing: false,
+                conversationHistory: [], // { role: 'user' | 'assistant', content: string }
+                userUtterances: []       // Raw sentences spoken by user for End Review
+            };
+
+            // --- DOM Elements ---
+            const el = {
+                setupPanel: document.getElementById('setupPanel'),
+                toggleSetupBtn: document.getElementById('toggleSetupBtn'),
+                keyStatusDot: document.getElementById('keyStatusDot'),
+                resetSessionBtn: document.getElementById('resetSessionBtn'),
+                helpKeyBtn: document.getElementById('helpKeyBtn'),
+                helpKeyBox: document.getElementById('helpKeyBox'),
+                providerSelect: document.getElementById('providerSelect'),
+                apiKeyInput: document.getElementById('apiKeyInput'),
+                modeInstantBtn: document.getElementById('modeInstantBtn'),
+                modeEndBtn: document.getElementById('modeEndBtn'),
+                autoSpeakToggle: document.getElementById('autoSpeakToggle'),
+                voiceAccentSelect: document.getElementById('voiceAccentSelect'),
+                voiceSpeedSelect: document.getElementById('voiceSpeedSelect'),
+                saveSetupBtn: document.getElementById('saveSetupBtn'),
+                toastBanner: document.getElementById('toastBanner'),
+                toastText: document.getElementById('toastText'),
+                closeToastBtn: document.getElementById('closeToastBtn'),
+                chatContainer: document.getElementById('chatContainer'),
+                emptyState: document.getElementById('emptyState'),
+                endReviewBar: document.getElementById('endReviewBar'),
+                generateReviewBtn: document.getElementById('generateReviewBtn'),
+                transcriptInput: document.getElementById('transcriptInput'),
+                sendTextBtn: document.getElementById('sendTextBtn'),
+                micBtn: document.getElementById('micBtn'),
+                micBtnLabel: document.getElementById('micBtnLabel'),
+                stopSpeakBtn: document.getElementById('stopSpeakBtn')
+            };
+
+            // --- Utility: Non-Blocking Toast Notification ---
+            let toastTimeout = null;
+            function showToast(message, type = 'info') {
+                clearTimeout(toastTimeout);
+                el.toastText.textContent = message;
+                el.toastBanner.className = 'mx-4 mt-2 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between shadow-lg z-30 transition-all';
+                
+                if (type === 'error') {
+                    el.toastBanner.classList.add('bg-rose-950', 'text-rose-200', 'border', 'border-rose-800');
+                } else if (type === 'success') {
+                    el.toastBanner.classList.add('bg-emerald-950', 'text-emerald-200', 'border', 'border-emerald-800');
+                } else {
+                    el.toastBanner.classList.add('bg-indigo-950', 'text-indigo-200', 'border', 'border-indigo-800');
+                }
+                
+                el.toastBanner.classList.remove('hidden');
+                toastTimeout = setTimeout(() => {
+                    el.toastBanner.classList.add('hidden');
+                }, 4500);
+            }
+
+            el.closeToastBtn.addEventListener('click', () => el.toastBanner.classList.add('hidden'));
+
+            // --- Setup Drawer Logic ---
+            el.toggleSetupBtn.addEventListener('click', () => {
+                el.setupPanel.classList.toggle('hidden');
+            });
+
+            el.helpKeyBtn.addEventListener('click', () => {
+                el.helpKeyBox.classList.toggle('hidden');
+            });
+
+            function setCorrectionMode(mode) {
+                sessionState.correctionMode = mode;
+                if (mode === 'instant') {
+                    el.modeInstantBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition';
+                    el.modeEndBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                    el.endReviewBar.classList.add('hidden');
+                } else {
+                    el.modeEndBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition';
+                    el.modeInstantBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                    if (sessionState.userUtterances.length > 0) {
+                        el.endReviewBar.classList.remove('hidden');
+                    }
+                }
+            }
+
+            el.modeInstantBtn.addEventListener('click', () => setCorrectionMode('instant'));
+            el.modeEndBtn.addEventListener('click', () => setCorrectionMode('end'));
+
+            el.saveSetupBtn.addEventListener('click', () => {
+                const key = el.apiKeyInput.value.trim();
+                sessionState.provider = el.providerSelect.value;
+                sessionState.apiKey = key;
+                sessionState.autoSpeak = el.autoSpeakToggle.checked;
+                sessionState.accent = el.voiceAccentSelect.value;
+                sessionState.speed = parseFloat(el.voiceSpeedSelect.value);
+
+                if (!key) {
+                    showToast('Please paste your free Gemini or Groq API key first.', 'error');
+                    el.keyStatusDot.classList.replace('bg-emerald-500', 'bg-amber-500');
+                    return;
+                }
+
+                el.keyStatusDot.classList.replace('bg-amber-500', 'bg-emerald-500');
+                el.setupPanel.classList.add('hidden');
+                showToast('Session ready! Tap the mic and start any topic.', 'success');
+            });
+
+            // --- Reset / Wipe Volatile Session ---
+            el.resetSessionBtn.addEventListener('click', () => {
+                stopSpeaking();
+                if (recognition && sessionState.isListening) {
+                    recognition.stop();
+                }
+                sessionState.conversationHistory = [];
+                sessionState.userUtterances = [];
+                sessionState.isProcessing = false;
+                el.transcriptInput.value = '';
+                el.endReviewBar.classList.add('hidden');
+
+                // Clear chat UI and restore empty state
+                Array.from(el.chatContainer.children).forEach(child => {
+                    if (child.id !== 'emptyState') {
+                        child.remove();
+                    }
+                });
+                el.emptyState.classList.remove('hidden');
+                showToast('Session cleared from memory.', 'info');
+            });
+
+            // --- Browser Text-to-Speech (TTS) Engine ---
+            let availableVoices = [];
+            function loadVoices() {
+                if ('speechSynthesis' in window) {
+                    availableVoices = window.speechSynthesis.getVoices();
+                }
+            }
+            loadVoices();
+            if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            function speakText(text) {
+                if (!sessionState.autoSpeak || !('speechSynthesis' in window) || !text) return;
+                
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = sessionState.accent;
+                utterance.rate = sessionState.speed;
+
+                // Try matching requested accent
+                const preferredVoice = availableVoices.find(v => v.lang.includes(sessionState.accent)) 
+                                    || availableVoices.find(v => v.lang.startsWith('en'));
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+
+                utterance.onstart = () => {
+                    el.stopSpeakBtn.classList.remove('hidden');
+                };
+                utterance.onend = () => {
+                    el.stopSpeakBtn.classList.add('hidden');
+                };
+                utterance.onerror = () => {
+                    el.stopSpeakBtn.classList.add('hidden');
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function stopSpeaking() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                el.stopSpeakBtn.classList.add('hidden');
+            }
+
+            el.stopSpeakBtn.addEventListener('click', stopSpeaking);
+
+            // --- Browser Speech-to-Text (STT) Engine ---
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition = null;
+            let finalTranscriptBuffer = '';
+
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                // en-IN handles both English and Hinglish code-mixing gracefully on Android Chrome
+                recognition.lang = 'en-IN';
+
+                recognition.onstart = () => {
+                    sessionState.isListening = true;
+                    finalTranscriptBuffer = el.transcriptInput.value ? el.transcriptInput.value + ' ' : '';
+                    el.micBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+                    el.micBtn.classList.add('bg-rose-600', 'mic-listening');
+                    el.micBtnLabel.textContent = 'Listening... (Tap to Stop)';
+                };
+
+                recognition.onresult = (event) => {
+                    let interimTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscriptBuffer += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
+                    }
+                    el.transcriptInput.value = (finalTranscriptBuffer + interimTranscript).trim();
+                    autoResizeTextarea();
+                };
+
+                recognition.onerror = (event) => {
+                    resetMicUI();
+                    if (event.error === 'not-allowed') {
+                        showToast('Microphone permission denied. Please allow mic access in browser settings.', 'error');
+                    } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                        showToast(`Mic error: ${event.error}. You can type instead.`, 'error');
+                    }
+                };
+
+                recognition.onend = () => {
+                    resetMicUI();
+                    // Automatically send if user spoke something substantial
+                    const spokenText = el.transcriptInput.value.trim();
+                    if (spokenText.length > 0 && !sessionState.isProcessing) {
+                        handleUserMessage(spokenText);
+                    }
+                };
+            } else {
+                el.micBtn.disabled = true;
+                el.micBtnLabel.textContent = 'Mic Not Supported';
+                el.micBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            function resetMicUI() {
+                sessionState.isListening = false;
+                el.micBtn.classList.remove('bg-rose-600', 'mic-listening');
+                el.micBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+                el.micBtnLabel.textContent = 'Tap to Speak';
+            }
+
+            el.micBtn.addEventListener('click', () => {
+                stopSpeaking();
+                if (!recognition) {
+                    showToast('Speech recognition is not supported in this browser. Use Chrome on Android.', 'error');
+                    return;
+                }
+                if (sessionState.isListening) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.lang = sessionState.accent === 'en-US' ? 'en-US' : 'en-IN';
+                        recognition.start();
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+            });
+
+            // --- Textarea Auto-Resize & Manual Send ---
+            function autoResizeTextarea() {
+                el.transcriptInput.style.height = 'auto';
+                el.transcriptInput.style.height = Math.min(el.transcriptInput.scrollHeight, 96) + 'px';
+            }
+            el.transcriptInput.addEventListener('input', autoResizeTextarea);
+
+            el.transcriptInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    const text = el.transcriptInput.value.trim();
+                    if (text) handleUserMessage(text);
+                }
+            });
+
+            el.sendTextBtn.addEventListener('click', () => {
+                const text = el.transcriptInput.value.trim();
+                if (text) handleUserMessage(text);
+            });
+
+            // Quick Topic Starter Chips
+            document.querySelectorAll('.topic-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const cleanTopic = chip.textContent.trim().replace(/^"|"$/g, '');
+                    handleUserMessage(cleanTopic);
+                });
+            });
+
+            // --- UI Rendering Helpers ---
+            function appendUserBubble(text) {
+                el.emptyState.classList.add('hidden');
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex justify-end animate-slide-up';
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-br-sm shadow-md text-sm leading-relaxed">
+                        ${escapeHtml(text)}
+                    </div>
+                `;
+                el.chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function appendLoadingBubble() {
+                const id = 'loading-' + Date.now();
+                const wrapper = document.createElement('div');
+                wrapper.id = id;
+                wrapper.className = 'flex justify-start animate-slide-up';
+                wrapper.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-800 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce"></span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.15s"></span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.3s"></span>
+                    </div>
+                `;
+                el.chatContainer.appendChild(wrapper);
+                scrollToBottom();
+                return id;
+            }
+
+            function appendAIMessageCard(data) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex justify-start animate-slide-up';
+
+                let correctionHtml = '';
+                if (data.corrected && data.corrected.toLowerCase() !== 'perfect') {
+                    correctionHtml = `
+                        <div class="bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 mb-2.5 space-y-1">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                Better Way to Say It
+                            </div>
+                            <p class="text-sm font-medium text-emerald-100">"${escapeHtml(data.corrected)}"</p>
+                            ${data.tip ? `<p class="text-xs text-emerald-300/80 pt-0.5">💡 ${escapeHtml(data.tip)}</p>` : ''}
+                        </div>
+                    `;
+                } else if (data.corrected && data.corrected.toLowerCase() === 'perfect') {
+                    correctionHtml = `
+                        <div class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-lg mb-2">
+                            ✨ Natural & Accurate English!
+                        </div>
+                    `;
+                }
+
+                wrapper.innerHTML = `
+                    <div class="max-w-[92%] bg-slate-900 border border-slate-800 p-4 rounded-2xl rounded-bl-sm shadow-md space-y-2">
+                        ${correctionHtml}
+                        <p class="text-sm text-slate-100 leading-relaxed">${escapeHtml(data.reply)}</p>
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" class="replay-btn text-[11px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-medium">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                </svg>
+                                Listen Again
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                wrapper.querySelector('.replay-btn').addEventListener('click', () => {
+                    speakText(data.reply);
+                });
+
+                el.chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function appendEndReviewSummaryCard(summaryText) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'animate-slide-up bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/40 p-4 rounded-2xl shadow-xl space-y-2.5';
+                wrapper.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-sm font-bold text-indigo-300 flex items-center gap-1.5">
+                            📋 Session Mistake & Improvement Review
+                        </h3>
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Summary</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(summaryText)}</div>
+                `;
+                el.chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function scrollToBottom() {
+                el.chatContainer.scrollTop = el.chatContainer.scrollHeight;
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // --- AI API Integration (Gemini & Groq) ---
+            async function callAI(systemPrompt, messages) {
+                if (!sessionState.apiKey) {
+                    el.setupPanel.classList.remove('hidden');
+                    throw new Error('Please enter your free API Key in the setup panel first.');
+                }
+
+                if (sessionState.provider === 'gemini') {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sessionState.apiKey)}`;
+                    
+                    const formattedContents = messages.map(m => ({
+                        role: m.role === 'assistant' ? 'model' : 'user',
+                        parts: [{ text: m.content }]
+                    }));
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: {
+                                parts: [{ text: systemPrompt }]
+                            },
+                            contents: formattedContents,
+                            generationConfig: {
+                                temperature: 0.7,
+                                maxOutputTokens: 450
+                            }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || `Gemini API Error (${response.status})`);
+                    }
+
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                } else {
+                    // Groq OpenAI-compatible Endpoint
+                    const url = 'https://api.groq.com/openai/v1/chat/completions';
+                    const formattedMessages = [
+                        { role: 'system', content: systemPrompt },
+                        ...messages
+                    ];
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${sessionState.apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'llama-3.3-70b-versatile',
+                            messages: formattedMessages,
+                            temperature: 0.7,
+                            max_tokens: 450
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || `Groq API Error (${response.status})`);
+                    }
+
+                    const data = await response.json();
+                    return data.choices?.[0]?.message?.content || '';
+                }
+            }
+
+            // --- Core Conversation Handler ---
+            async function handleUserMessage(text) {
+                if (sessionState.isProcessing) return;
+                
+                stopSpeaking();
+                el.transcriptInput.value = '';
+                autoResizeTextarea();
+                finalTranscriptBuffer = '';
+
+                appendUserBubble(text);
+                sessionState.userUtterances.push(text);
+                sessionState.conversationHistory.push({ role: 'user', content: text });
+
+                // Keep only last 10 messages in volatile context so token usage stays tiny & fast
+                if (sessionState.conversationHistory.length > 10) {
+                    sessionState.conversationHistory = sessionState.conversationHistory.slice(-10);
+                }
+
+                if (sessionState.correctionMode === 'end') {
+                    el.endReviewBar.classList.remove('hidden');
+                }
+
+                sessionState.isProcessing = true;
+                const loadingId = appendLoadingBubble();
+
+                try {
+                    if (sessionState.correctionMode === 'instant') {
+                        const instantSystemPrompt = `You are a friendly, encouraging English speaking practice partner for an Indian learner.
+The user starts or continues a discussion topic. They may occasionally mix Hindi words (Hinglish) if they get stuck.
+Your job:
+1. Analyze the user's latest message for grammar, tense, preposition, or phrasing mistakes (or translate any Hinglish phrase into natural English).
+2. Respond naturally to continue the discussion. Keep your reply concise (2-3 sentences max) and ALWAYS end with an engaging follow-up question so the user speaks 70% of the time.
+
+Respond STRICTLY in valid JSON format with these 3 keys (no markdown fences):
+{
+  "corrected": "Natural, improved English version of the user's sentence. If their sentence was already natural and correct, write exactly: Perfect",
+  "tip": "Short 1-sentence friendly explanation in simple English (or Hinglish) of what was improved. Leave empty string if Perfect.",
+  "reply": "Your conversational response + follow-up question."
+}`;
+                        const rawResponse = await callAI(instantSystemPrompt, sessionState.conversationHistory);
+                        document.getElementById(loadingId)?.remove();
+
+                        let parsed = parseAIJson(rawResponse);
+                        sessionState.conversationHistory.push({ role: 'assistant', content: parsed.reply });
+                        appendAIMessageCard(parsed);
+                        speakText(parsed.reply);
+                    } else {
+                        // End Review Mode: Pure natural discussion without interrupting
+                        const discussionSystemPrompt = `You are a friendly, encouraging English discussion partner.
+The user starts or continues any topic. If they mix a few Hindi words, understand the context smoothly.
+Keep your reply concise (2-3 sentences max), natural, and ALWAYS end with a thoughtful follow-up question to keep the user talking. Do NOT list grammar corrections right now—just focus on the conversation.`;
+
+                        const rawResponse = await callAI(discussionSystemPrompt, sessionState.conversationHistory);
+                        document.getElementById(loadingId)?.remove();
+
+                        const cleanReply = rawResponse.trim();
+                        sessionState.conversationHistory.push({ role: 'assistant', content: cleanReply });
+                        appendAIMessageCard({ reply: cleanReply });
+                        speakText(cleanReply);
+                    }
+                } catch (error) {
+                    document.getElementById(loadingId)?.remove();
+                    showToast(error.message || 'Failed to connect to AI.', 'error');
+                } finally {
+                    sessionState.isProcessing = false;
+                }
+            }
+
+            // Safely parse JSON even if model wraps it in markdown code blocks
+            function parseAIJson(raw) {
+                try {
+                    const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    const obj = JSON.parse(cleaned);
+                    return {
+                        corrected: obj.corrected || '',
+                        tip: obj.tip || '',
+                        reply: obj.reply || raw
+                    };
+                } catch (e) {
+                    return {
+                        corrected: '',
+                        tip: '',
+                        reply: raw.trim()
+                    };
+                }
+            }
+
+            // --- End & Review Summary Generator ---
+            el.generateReviewBtn.addEventListener('click', async () => {
+                if (sessionState.isProcessing || sessionState.userUtterances.length === 0) return;
+
+                stopSpeaking();
+                sessionState.isProcessing = true;
+                const loadingId = appendLoadingBubble();
+
+                const reviewPrompt = `You are a supportive English speaking coach. Below are the sentences a learner spoke during a practice discussion.
+Review their sentences gently and provide:
+1. Top 3-5 Corrections (Show: "You said: ..." -> "Better: ..." + short reason).
+2. 2 Useful Vocabulary words or phrases they can use next time on this topic.
+Keep it clear, encouraging, and concise.`;
+
+                const userTranscriptBlock = sessionState.userUtterances
+                    .map((u, idx) => `${idx + 1}. "${u}"`)
+                    .join('\n');
+
+                try {
+                    const summary = await callAI(reviewPrompt, [{ role: 'user', content: userTranscriptBlock }]);
+                    document.getElementById(loadingId)?.remove();
+                    appendEndReviewSummaryCard(summary);
+                    el.endReviewBar.classList.add('hidden');
+                    // Reset utterances after review is delivered
+                    sessionState.userUtterances = [];
+                } catch (error) {
+                    document.getElementById(loadingId)?.remove();
+                    showToast(error.message || 'Could not generate review.', 'error');
+                } finally {
+                    sessionState.isProcessing = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
