@@ -8,12 +8,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f172a">
     <title>SpeakFlow — Personal English Partner</title>
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -21,7 +21,7 @@
             overscroll-behavior-y: contain;
         }
 
-        /* Custom subtle scrollbar */
+        /* Subtle custom scrollbar */
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -33,18 +33,18 @@
             border-radius: 9999px;
         }
 
-        /* Mic pulse animation when listening */
+        /* Mic pulse animation when actively listening */
         @keyframes pulse-ring {
             0% {
-                transform: scale(0.95);
+                transform: scale(0.96);
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
             }
             70% {
-                transform: scale(1.05);
-                box-shadow: 0 0 0 18px rgba(239, 68, 68, 0);
+                transform: scale(1.04);
+                box-shadow: 0 0 0 16px rgba(239, 68, 68, 0);
             }
             100% {
-                transform: scale(0.95);
+                transform: scale(0.96);
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
             }
         }
@@ -57,7 +57,7 @@
         @keyframes slideUp {
             from {
                 opacity: 0;
-                transform: translateY(10px);
+                transform: translateY(8px);
             }
             to {
                 opacity: 1;
@@ -65,7 +65,7 @@
             }
         }
         .animate-slide-up {
-            animation: slideUp 0.25s ease-out forwards;
+            animation: slideUp 0.22s ease-out forwards;
         }
     </style>
 </head>
@@ -73,24 +73,24 @@
 
     <!-- Top App Header -->
     <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 z-20">
-        <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="font-bold text-base leading-tight text-white">SpeakFlow</h1>
-                <p class="text-[11px] text-emerald-400 flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <div class="min-w-0">
+                <h1 class="font-bold text-base leading-tight text-white truncate">SpeakFlow</h1>
+                <p id="sessionBadge" class="text-[11px] text-emerald-400 flex items-center gap-1 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0"></span>
                     Zero-Storage Private Session
                 </p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- Settings Toggle Button -->
-            <button id="toggleSetupBtn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition active:scale-95 relative" title="Session Setup">
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Settings / Setup Toggle -->
+            <button id="toggleSetupBtn" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition active:scale-95 relative" title="Session & Model Setup">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -98,44 +98,60 @@
                 <span id="keyStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-slate-900 absolute top-1.5 right-1.5"></span>
             </button>
 
-            <!-- Clear / Reset Session Button -->
-            <button id="resetSessionBtn" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/30 transition active:scale-95">
+            <!-- Clear Session Button -->
+            <button id="resetSessionBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/30 transition active:scale-95">
                 Clear
             </button>
         </div>
     </header>
 
-    <!-- Collapsible Setup Drawer (Session RAM Only) -->
-    <section id="setupPanel" class="bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-3.5 shrink-0 transition-all duration-200 z-10 shadow-xl">
-        <!-- Provider & API Key -->
+    <!-- Collapsible Setup Drawer -->
+    <section id="setupPanel" class="bg-slate-900 border-b border-slate-800 px-4 py-3.5 space-y-3 shrink-0 overflow-y-auto max-h-[62dvh] z-10 shadow-xl">
+        <!-- Provider, Model & API Key -->
         <div class="space-y-2">
             <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">1. Free AI Provider (RAM Only)</label>
+                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">1. AI Provider & Free API Key</label>
                 <button id="helpKeyBtn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 underline">Where to get free key?</button>
             </div>
-            
-            <!-- Help Tooltip Box -->
+
             <div id="helpKeyBox" class="hidden bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 space-y-1.5">
                 <p><strong class="text-white">Google Gemini (Free):</strong> Visit <span class="text-indigo-400">aistudio.google.com</span> → Get API Key.</p>
                 <p><strong class="text-white">Groq (Super Fast & Free):</strong> Visit <span class="text-indigo-400">console.groq.com</span> → API Keys.</p>
-                <p class="text-emerald-400 pt-1">🔒 Privacy Note: Your key stays ONLY in temporary browser memory and vanishes as soon as you close or refresh.</p>
+                <p class="text-emerald-400 pt-1">Default is Zero-Storage (RAM only). You can optionally opt in below to keep your key across refreshes.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select id="providerSelect" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
-                    <option value="gemini">Google Gemini (2.5 Flash)</option>
-                    <option value="groq">Groq (Llama 3.3 70B)</option>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="providerSelect" class="bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
+                    <option value="gemini" selected>Google Gemini (Auto-Fallback)</option>
+                    <option value="groq">Groq (Fast Free Llama)</option>
                 </select>
-                <input type="password" id="apiKeyInput" placeholder="Paste your free API key here..." class="sm:col-span-2 bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 select-text" autocomplete="off">
+
+                <!-- Model Selector + Custom Override -->
+                <div class="flex gap-1.5">
+                    <select id="modelPresetSelect" class="flex-1 bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+                        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    </select>
+                    <input type="text" id="customModelInput" placeholder="Custom model (optional)" class="w-36 bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500 select-text" autocomplete="off">
+                </div>
             </div>
+
+            <input type="password" id="apiKeyInput" placeholder="Paste your free Gemini or Groq API key here..." class="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 select-text" autocomplete="off">
+
+            <!-- Optional Persistence Toggle (Off by default = Zero Storage) -->
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-0.5">
+                <input type="checkbox" id="persistKeyToggle" class="rounded accent-indigo-500 w-4 h-4">
+                <span>Remember API key in this browser (cleared when you click Clear)</span>
+            </label>
         </div>
 
-        <!-- Correction Mode & Voice Settings -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <!-- Correction Style, Speech Language & AI Voice -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
             <!-- Correction Mode -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">2. Correction Style</label>
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <div class="space-y-1">
+                <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">2. Correction Style</label>
+                <div class="grid grid-cols-2 gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
                     <button type="button" id="modeInstantBtn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
                         Instant Fix
                     </button>
@@ -145,39 +161,62 @@
                 </div>
             </div>
 
-            <!-- Voice Accent & Auto-Speak -->
-            <div class="space-y-1.5">
+            <!-- Mic Language & Pause Auto-Send -->
+            <div class="space-y-1">
+                <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">3. Mic Language & Pause</label>
+                <div class="flex gap-1.5">
+                    <select id="micLangSelect" class="flex-1 bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="en-IN" selected>English (India)</option>
+                        <option value="en-US">English (US)</option>
+                        <option value="hi-IN">Hindi / Hinglish</option>
+                    </select>
+                    <select id="pauseDelaySelect" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2 py-2.5 focus:outline-none focus:border-indigo-500" title="Auto-send pause after speaking">
+                        <option value="1200">1.2s</option>
+                        <option value="1500" selected>1.5s</option>
+                        <option value="2200">2.2s</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- AI Voice Output -->
+            <div class="space-y-1">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">3. AI Voice</label>
-                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-                        <input type="checkbox" id="autoSpeakToggle" checked class="rounded accent-indigo-500 w-4 h-4">
+                    <label class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">4. AI Voice</label>
+                    <label class="flex items-center gap-1 text-xs text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="autoSpeakToggle" checked class="rounded accent-indigo-500 w-3.5 h-3.5">
                         Auto-Speak
                     </label>
                 </div>
-                <div class="flex gap-2">
-                    <select id="voiceAccentSelect" class="w-full bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500">
-                        <option value="en-IN">English (India)</option>
-                        <option value="en-US">English (US)</option>
-                        <option value="en-GB">English (UK)</option>
+                <div class="flex gap-1.5">
+                    <select id="voiceAccentSelect" class="flex-1 bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="en-IN" selected>India</option>
+                        <option value="en-US">US</option>
+                        <option value="en-GB">UK</option>
                     </select>
-                    <select id="voiceSpeedSelect" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigo-500">
-                        <option value="0.85">0.85x Slow</option>
-                        <option value="1.0" selected>1.0x Normal</option>
-                        <option value="1.15">1.15x Fast</option>
+                    <select id="voiceSpeedSelect" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2 py-2.5 focus:outline-none focus:border-indigo-500">
+                        <option value="0.85">0.85x</option>
+                        <option value="1.0" selected>1.0x</option>
+                        <option value="1.15">1.15x</option>
                     </select>
                 </div>
             </div>
         </div>
 
         <button id="saveSetupBtn" type="button" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/20 transition active:scale-[0.99]">
-            Start Discussion Session
+            Save & Start Discussion
         </button>
     </section>
 
-    <!-- Custom In-App Notification Banner (No alert() used) -->
+    <!-- Live Mic / System Status Bar -->
+    <div id="liveStatusBar" class="px-4 py-1.5 bg-slate-900/70 border-b border-slate-800/80 text-xs text-slate-400 flex items-center justify-between shrink-0">
+        <span id="liveStatusText" class="truncate">Ready — Tap "Tap to Speak" or type any topic to start.</span>
+        <span id="autoSendCountdown" class="text-[11px] text-amber-400 font-medium hidden shrink-0 ml-2">Sending on pause...</span>
+    </div>
+
+    <!-- Notification Banner (No alert() used) -->
     <div id="toastBanner" class="hidden mx-4 mt-2 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between shadow-lg z-30 transition-all">
         <span id="toastText"></span>
-        <button id="closeToastBtn" class="ml-3 opacity-75 hover:opacity-100 font-bold">✕</button>
+        <button id="closeToastBtn" type="button" class="ml-3 opacity-75 hover:opacity-100 font-bold">✕</button>
     </div>
 
     <!-- Main Discussion Stream -->
@@ -192,7 +231,7 @@
             <div class="space-y-1.5">
                 <h2 class="text-lg font-bold text-white">Start Any Topic You Like</h2>
                 <p class="text-xs text-slate-400 leading-relaxed">
-                    Tap the mic below and start talking about your day, work, movies, or any idea. Mix Hindi words if you get stuck—I will understand and help you improve!
+                    Tap the mic, speak naturally, and pause briefly—your sentence sends automatically once you finish speaking. Mix Hindi words whenever needed!
                 </p>
             </div>
             <!-- Quick Topic Starters -->
@@ -213,7 +252,7 @@
         </div>
     </main>
 
-    <!-- End & Review Action Bar (Visible in End Review Mode when turns > 0) -->
+    <!-- End & Review Action Bar (Visible in End Review Mode after user speaks) -->
     <div id="endReviewBar" class="hidden px-4 py-2 bg-slate-900/90 border-t border-slate-800 flex items-center justify-between shrink-0">
         <span class="text-xs text-slate-400">Finished practicing?</span>
         <button id="generateReviewBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition active:scale-95">
@@ -223,21 +262,20 @@
 
     <!-- Bottom Voice & Input Dock -->
     <footer class="bg-slate-900 border-t border-slate-800 px-4 pt-3 pb-5 shrink-0 space-y-3">
-        <!-- Live Transcript / Editable Text Box -->
+        <!-- Transcript / Typing Box -->
         <div class="flex items-end gap-2">
             <div class="flex-1 bg-slate-800/90 border border-slate-700 rounded-2xl px-3.5 py-2 focus-within:border-indigo-500 transition">
                 <textarea id="transcriptInput" rows="1" placeholder="Speak with mic or type here..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none resize-none max-h-24 select-text"></textarea>
             </div>
-            <button id="sendTextBtn" type="button" class="p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition active:scale-95 shrink-0" title="Send">
+            <button id="sendTextBtn" type="button" class="p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition active:scale-95 shrink-0" title="Send now">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                 </svg>
             </button>
         </div>
 
-        <!-- Primary Ergonomic Mic & Stop TTS Controls -->
-        <div class="flex items-center justify-center gap-4">
-            <!-- Stop AI Speaking Button -->
+        <!-- Mic & Stop Voice Controls -->
+        <div class="flex items-center justify-center gap-3">
             <button id="stopSpeakBtn" type="button" class="hidden px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                     <rect x="6" y="6" width="12" height="12" rx="2"/>
@@ -245,7 +283,6 @@
                 Stop Voice
             </button>
 
-            <!-- Big Tap-to-Speak Button -->
             <button id="micBtn" type="button" class="flex-1 max-w-xs py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-3 transition active:scale-95">
                 <svg id="micIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
@@ -257,41 +294,70 @@
 
     <script>
         /**
-         * SpeakFlow - Stateless, Zero-Storage English Discussion Partner
-         * All state is kept strictly in volatile JavaScript variables (RAM).
-         * Nothing is written to localStorage, sessionStorage, IndexedDB, or cookies.
+         * SpeakFlow — English Speaking Discussion & Correction Partner
+         * - Zero storage by default (RAM-only), with optional localStorage key opt-in.
+         * - Current Gemini models (gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.8-flash)
+         *   with automatic fallback + custom model override, and Groq support.
+         * - Reliable Web Speech API with live status, explicit errors, and single-shot
+         *   pause-based auto-send (never fires mid-sentence).
          */
         (() => {
-            // --- Volatile Session State (Clears completely on refresh/reset) ---
+            const STORAGE_KEY = 'speakflow_opt_key_v1';
+
+            // Model fallback chains so users never get stuck on a retired/unavailable model
+            const GEMINI_FALLBACK_MODELS = [
+                'gemini-3.5-flash-lite',
+                'gemini-3.1-flash-lite',
+                'gemini-3.8-flash'
+            ];
+            const GROQ_FALLBACK_MODELS = [
+                'llama-3.3-70b-versatile',
+                'llama-3.1-8b-instant'
+            ];
+
+            // Session state (kept in memory; optionally mirrors key if user opts in)
             const sessionState = {
                 provider: 'gemini',
+                modelPreset: 'gemini-3.5-flash-lite',
+                customModel: '',
                 apiKey: '',
+                persistKey: false,
                 correctionMode: 'instant', // 'instant' | 'end'
+                micLang: 'en-IN',
+                pauseDelayMs: 1500,
                 autoSpeak: true,
                 accent: 'en-IN',
                 speed: 1.0,
                 isListening: false,
                 isProcessing: false,
-                conversationHistory: [], // { role: 'user' | 'assistant', content: string }
-                userUtterances: []       // Raw sentences spoken by user for End Review
+                conversationHistory: [],
+                userUtterances: []
             };
 
-            // --- DOM Elements ---
+            // DOM references
             const el = {
                 setupPanel: document.getElementById('setupPanel'),
                 toggleSetupBtn: document.getElementById('toggleSetupBtn'),
                 keyStatusDot: document.getElementById('keyStatusDot'),
+                sessionBadge: document.getElementById('sessionBadge'),
                 resetSessionBtn: document.getElementById('resetSessionBtn'),
                 helpKeyBtn: document.getElementById('helpKeyBtn'),
                 helpKeyBox: document.getElementById('helpKeyBox'),
                 providerSelect: document.getElementById('providerSelect'),
+                modelPresetSelect: document.getElementById('modelPresetSelect'),
+                customModelInput: document.getElementById('customModelInput'),
                 apiKeyInput: document.getElementById('apiKeyInput'),
+                persistKeyToggle: document.getElementById('persistKeyToggle'),
                 modeInstantBtn: document.getElementById('modeInstantBtn'),
                 modeEndBtn: document.getElementById('modeEndBtn'),
+                micLangSelect: document.getElementById('micLangSelect'),
+                pauseDelaySelect: document.getElementById('pauseDelaySelect'),
                 autoSpeakToggle: document.getElementById('autoSpeakToggle'),
                 voiceAccentSelect: document.getElementById('voiceAccentSelect'),
                 voiceSpeedSelect: document.getElementById('voiceSpeedSelect'),
                 saveSetupBtn: document.getElementById('saveSetupBtn'),
+                liveStatusText: document.getElementById('liveStatusText'),
+                autoSendCountdown: document.getElementById('autoSendCountdown'),
                 toastBanner: document.getElementById('toastBanner'),
                 toastText: document.getElementById('toastText'),
                 closeToastBtn: document.getElementById('closeToastBtn'),
@@ -306,13 +372,19 @@
                 stopSpeakBtn: document.getElementById('stopSpeakBtn')
             };
 
-            // --- Utility: Non-Blocking Toast Notification ---
-            let toastTimeout = null;
+            function setLiveStatus(msg, isAlert = false) {
+                el.liveStatusText.textContent = msg;
+                el.liveStatusText.className = isAlert
+                    ? 'truncate text-rose-400 font-medium'
+                    : 'truncate text-slate-400';
+            }
+
+            // Non-blocking toast banner
+            let toastTimer = null;
             function showToast(message, type = 'info') {
-                clearTimeout(toastTimeout);
+                clearTimeout(toastTimer);
                 el.toastText.textContent = message;
                 el.toastBanner.className = 'mx-4 mt-2 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between shadow-lg z-30 transition-all';
-                
                 if (type === 'error') {
                     el.toastBanner.classList.add('bg-rose-950', 'text-rose-200', 'border', 'border-rose-800');
                 } else if (type === 'success') {
@@ -320,16 +392,93 @@
                 } else {
                     el.toastBanner.classList.add('bg-indigo-950', 'text-indigo-200', 'border', 'border-indigo-800');
                 }
-                
                 el.toastBanner.classList.remove('hidden');
-                toastTimeout = setTimeout(() => {
+                toastTimer = setTimeout(() => {
                     el.toastBanner.classList.add('hidden');
                 }, 4500);
             }
 
             el.closeToastBtn.addEventListener('click', () => el.toastBanner.classList.add('hidden'));
 
-            // --- Setup Drawer Logic ---
+            // Load opted-in key safely if present
+            function initSavedKeyIfOptedIn() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.apiKey) {
+                            sessionState.apiKey = parsed.apiKey;
+                            sessionState.provider = parsed.provider || 'gemini';
+                            sessionState.persistKey = true;
+                            el.apiKeyInput.value = parsed.apiKey;
+                            el.providerSelect.value = sessionState.provider;
+                            el.persistKeyToggle.checked = true;
+                            updateKeyIndicator();
+                        }
+                    }
+                } catch (_) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            function syncKeyPersistence() {
+                try {
+                    if (sessionState.persistKey && sessionState.apiKey) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                            apiKey: sessionState.apiKey,
+                            provider: sessionState.provider
+                        }));
+                        el.sessionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400 inline-block shrink-0"></span>Key Saved Locally (Cleared on Clear)';
+                    } else {
+                        localStorage.removeItem(STORAGE_KEY);
+                        el.sessionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0"></span>Zero-Storage Private Session';
+                    }
+                } catch (_) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            function updateKeyIndicator() {
+                if (sessionState.apiKey) {
+                    el.keyStatusDot.classList.remove('bg-amber-500');
+                    el.keyStatusDot.classList.add('bg-emerald-500');
+                } else {
+                    el.keyStatusDot.classList.remove('bg-emerald-500');
+                    el.keyStatusDot.classList.add('bg-amber-500');
+                }
+            }
+
+            // Update model dropdown options when provider changes
+            function syncModelOptionsForProvider() {
+                const prov = el.providerSelect.value;
+                el.modelPresetSelect.innerHTML = '';
+                if (prov === 'gemini') {
+                    [
+                        { val: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite' },
+                        { val: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite' },
+                        { val: 'gemini-3.8-flash', label: 'gemini-3.8-flash' }
+                    ].forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.val;
+                        opt.textContent = item.label;
+                        el.modelPresetSelect.appendChild(opt);
+                    });
+                } else {
+                    [
+                        { val: 'llama-3.3-70b-versatile', label: 'llama-3.3-70b-versatile' },
+                        { val: 'llama-3.1-8b-instant', label: 'llama-3.1-8b-instant' }
+                    ].forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.val;
+                        opt.textContent = item.label;
+                        el.modelPresetSelect.appendChild(opt);
+                    });
+                }
+            }
+
+            el.providerSelect.addEventListener('change', syncModelOptionsForProvider);
+
+            // Setup drawer controls
             el.toggleSetupBtn.addEventListener('click', () => {
                 el.setupPanel.classList.toggle('hidden');
             });
@@ -359,45 +508,63 @@
             el.saveSetupBtn.addEventListener('click', () => {
                 const key = el.apiKeyInput.value.trim();
                 sessionState.provider = el.providerSelect.value;
+                sessionState.modelPreset = el.modelPresetSelect.value;
+                sessionState.customModel = el.customModelInput.value.trim();
                 sessionState.apiKey = key;
+                sessionState.persistKey = el.persistKeyToggle.checked;
+                sessionState.micLang = el.micLangSelect.value;
+                sessionState.pauseDelayMs = parseInt(el.pauseDelaySelect.value, 10) || 1500;
                 sessionState.autoSpeak = el.autoSpeakToggle.checked;
                 sessionState.accent = el.voiceAccentSelect.value;
-                sessionState.speed = parseFloat(el.voiceSpeedSelect.value);
+                sessionState.speed = parseFloat(el.voiceSpeedSelect.value) || 1.0;
+
+                syncKeyPersistence();
+                updateKeyIndicator();
 
                 if (!key) {
-                    showToast('Please paste your free Gemini or Groq API key first.', 'error');
-                    el.keyStatusDot.classList.replace('bg-emerald-500', 'bg-amber-500');
+                    showToast('Please paste your free Gemini or Groq API key.', 'error');
+                    setLiveStatus('API key missing — open settings (gear icon) to paste your free key.', true);
                     return;
                 }
 
-                el.keyStatusDot.classList.replace('bg-amber-500', 'bg-emerald-500');
                 el.setupPanel.classList.add('hidden');
-                showToast('Session ready! Tap the mic and start any topic.', 'success');
+                showToast('Ready! Tap "Tap to Speak" and pause briefly to auto-send.', 'success');
+                setLiveStatus(`Active (${sessionState.provider.toUpperCase()}) — Speak and pause ~${(sessionState.pauseDelayMs / 1000).toFixed(1)}s to send.`);
             });
 
-            // --- Reset / Wipe Volatile Session ---
+            // Reset session & clear any stored key
             el.resetSessionBtn.addEventListener('click', () => {
+                clearAutoSendTimer();
                 stopSpeaking();
                 if (recognition && sessionState.isListening) {
-                    recognition.stop();
+                    try { recognition.stop(); } catch (_) {}
                 }
                 sessionState.conversationHistory = [];
                 sessionState.userUtterances = [];
                 sessionState.isProcessing = false;
+                sessionState.apiKey = '';
+                sessionState.persistKey = false;
+
+                el.apiKeyInput.value = '';
+                el.persistKeyToggle.checked = false;
                 el.transcriptInput.value = '';
+                autoResizeTextarea();
                 el.endReviewBar.classList.add('hidden');
 
-                // Clear chat UI and restore empty state
+                try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                updateKeyIndicator();
+                syncKeyPersistence();
+
                 Array.from(el.chatContainer.children).forEach(child => {
-                    if (child.id !== 'emptyState') {
-                        child.remove();
-                    }
+                    if (child.id !== 'emptyState') child.remove();
                 });
                 el.emptyState.classList.remove('hidden');
-                showToast('Session cleared from memory.', 'info');
+                el.setupPanel.classList.remove('hidden');
+                setLiveStatus('Session and key cleared.');
+                showToast('Session cleared. Enter your API key to start a fresh session.', 'info');
             });
 
-            // --- Browser Text-to-Speech (TTS) Engine ---
+            // Text-to-Speech (TTS)
             let availableVoices = [];
             function loadVoices() {
                 if ('speechSynthesis' in window) {
@@ -411,28 +578,18 @@
 
             function speakText(text) {
                 if (!sessionState.autoSpeak || !('speechSynthesis' in window) || !text) return;
-                
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = sessionState.accent;
                 utterance.rate = sessionState.speed;
 
-                // Try matching requested accent
-                const preferredVoice = availableVoices.find(v => v.lang.includes(sessionState.accent)) 
-                                    || availableVoices.find(v => v.lang.startsWith('en'));
-                if (preferredVoice) {
-                    utterance.voice = preferredVoice;
-                }
+                const matched = availableVoices.find(v => v.lang.toLowerCase().includes(sessionState.accent.toLowerCase()))
+                    || availableVoices.find(v => v.lang.toLowerCase().startsWith('en'));
+                if (matched) utterance.voice = matched;
 
-                utterance.onstart = () => {
-                    el.stopSpeakBtn.classList.remove('hidden');
-                };
-                utterance.onend = () => {
-                    el.stopSpeakBtn.classList.add('hidden');
-                };
-                utterance.onerror = () => {
-                    el.stopSpeakBtn.classList.add('hidden');
-                };
+                utterance.onstart = () => el.stopSpeakBtn.classList.remove('hidden');
+                utterance.onend = () => el.stopSpeakBtn.classList.add('hidden');
+                utterance.onerror = () => el.stopSpeakBtn.classList.add('hidden');
 
                 window.speechSynthesis.speak(utterance);
             }
@@ -446,60 +603,127 @@
 
             el.stopSpeakBtn.addEventListener('click', stopSpeaking);
 
-            // --- Browser Speech-to-Text (STT) Engine ---
+            // Speech-to-Text (STT) with single-shot pause auto-send
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             let recognition = null;
             let finalTranscriptBuffer = '';
+            let pauseTimer = null;
+            let hasAutoSentForTurn = false;
+
+            function clearAutoSendTimer() {
+                if (pauseTimer) {
+                    clearTimeout(pauseTimer);
+                    pauseTimer = null;
+                }
+                el.autoSendCountdown.classList.add('hidden');
+            }
+
+            function scheduleSingleAutoSend() {
+                clearAutoSendTimer();
+                if (hasAutoSentForTurn || sessionState.isProcessing) return;
+
+                const currentText = el.transcriptInput.value.trim();
+                if (!currentText) return;
+
+                el.autoSendCountdown.classList.remove('hidden');
+                pauseTimer = setTimeout(() => {
+                    pauseTimer = null;
+                    el.autoSendCountdown.classList.add('hidden');
+                    if (hasAutoSentForTurn || sessionState.isProcessing) return;
+
+                    const finalTextToSend = el.transcriptInput.value.trim();
+                    if (finalTextToSend.length > 0) {
+                        hasAutoSentForTurn = true;
+                        if (recognition && sessionState.isListening) {
+                            try { recognition.stop(); } catch (_) {}
+                        }
+                        handleUserMessage(finalTextToSend);
+                    }
+                }, sessionState.pauseDelayMs);
+            }
 
             if (SpeechRecognition) {
                 recognition = new SpeechRecognition();
-                recognition.continuous = false;
+                recognition.continuous = true;
                 recognition.interimResults = true;
-                // en-IN handles both English and Hinglish code-mixing gracefully on Android Chrome
-                recognition.lang = 'en-IN';
+                recognition.lang = sessionState.micLang;
 
                 recognition.onstart = () => {
+                    hasAutoSentForTurn = false;
                     sessionState.isListening = true;
-                    finalTranscriptBuffer = el.transcriptInput.value ? el.transcriptInput.value + ' ' : '';
+                    finalTranscriptBuffer = el.transcriptInput.value.trim() ? el.transcriptInput.value.trim() + ' ' : '';
                     el.micBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
                     el.micBtn.classList.add('bg-rose-600', 'mic-listening');
                     el.micBtnLabel.textContent = 'Listening... (Tap to Stop)';
+                    setLiveStatus(`Listening (${recognition.lang}) — Speak your thought, pause briefly to auto-send.`);
                 };
 
                 recognition.onresult = (event) => {
+                    if (hasAutoSentForTurn) return;
+                    // User is still actively speaking, so reset any pending pause timer
+                    clearAutoSendTimer();
+
                     let interimTranscript = '';
                     for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        const transcriptPiece = event.results[i][0].transcript;
                         if (event.results[i].isFinal) {
-                            finalTranscriptBuffer += event.results[i][0].transcript;
+                            finalTranscriptBuffer += transcriptPiece + ' ';
                         } else {
-                            interimTranscript += event.results[i][0].transcript;
+                            interimTranscript += transcriptPiece;
                         }
                     }
-                    el.transcriptInput.value = (finalTranscriptBuffer + interimTranscript).trim();
+
+                    const combined = (finalTranscriptBuffer + interimTranscript).replace(/\s+/g, ' ').trim();
+                    el.transcriptInput.value = combined;
                     autoResizeTextarea();
+
+                    if (combined.length > 0) {
+                        setLiveStatus('Hearing you — pause to send automatically, or tap Send.');
+                        scheduleSingleAutoSend();
+                    }
+                };
+
+                recognition.onspeechend = () => {
+                    if (!hasAutoSentForTurn && el.transcriptInput.value.trim().length > 0) {
+                        scheduleSingleAutoSend();
+                    }
                 };
 
                 recognition.onerror = (event) => {
+                    clearAutoSendTimer();
                     resetMicUI();
-                    if (event.error === 'not-allowed') {
-                        showToast('Microphone permission denied. Please allow mic access in browser settings.', 'error');
-                    } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-                        showToast(`Mic error: ${event.error}. You can type instead.`, 'error');
+
+                    const errorMap = {
+                        'not-allowed': 'Microphone permission blocked. Allow mic in browser site settings.',
+                        'service-not-allowed': 'Microphone access is not allowed by browser or OS.',
+                        'audio-capture': 'No microphone detected or mic is busy in another app.',
+                        'no-speech': 'No speech detected. Speak clearly after tapping the mic.',
+                        'network': 'Speech recognition network error. Check internet or type below.',
+                        'aborted': 'Listening stopped.'
+                    };
+
+                    const friendlyMsg = errorMap[event.error] || `Mic issue (${event.error}). You can also type below.`;
+                    setLiveStatus(friendlyMsg, event.error !== 'aborted');
+                    if (event.error !== 'aborted') {
+                        showToast(friendlyMsg, 'error');
                     }
                 };
 
                 recognition.onend = () => {
                     resetMicUI();
-                    // Automatically send if user spoke something substantial
-                    const spokenText = el.transcriptInput.value.trim();
-                    if (spokenText.length > 0 && !sessionState.isProcessing) {
-                        handleUserMessage(spokenText);
+                    // If user stopped speaking and text is waiting and not yet sent, trigger single auto-send
+                    const pendingText = el.transcriptInput.value.trim();
+                    if (!hasAutoSentForTurn && pendingText.length > 0 && !sessionState.isProcessing) {
+                        scheduleSingleAutoSend();
+                    } else if (!hasAutoSentForTurn && !sessionState.isProcessing) {
+                        setLiveStatus('Mic off — Tap "Tap to Speak" again or type your message.');
                     }
                 };
             } else {
                 el.micBtn.disabled = true;
-                el.micBtnLabel.textContent = 'Mic Not Supported';
+                el.micBtnLabel.textContent = 'Mic Unavailable';
                 el.micBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                setLiveStatus('Speech recognition not supported in this browser. Type your message below.', true);
             }
 
             function resetMicUI() {
@@ -511,51 +735,80 @@
 
             el.micBtn.addEventListener('click', () => {
                 stopSpeaking();
+                clearAutoSendTimer();
+
                 if (!recognition) {
-                    showToast('Speech recognition is not supported in this browser. Use Chrome on Android.', 'error');
+                    showToast('Speech recognition is not supported here. Use Chrome or type below.', 'error');
                     return;
                 }
+
                 if (sessionState.isListening) {
-                    recognition.stop();
+                    // Manual stop: if text is already captured, send once cleanly
+                    const currentText = el.transcriptInput.value.trim();
+                    try { recognition.stop(); } catch (_) {}
+                    resetMicUI();
+                    if (currentText && !hasAutoSentForTurn && !sessionState.isProcessing) {
+                        hasAutoSentForTurn = true;
+                        handleUserMessage(currentText);
+                    }
                 } else {
+                    hasAutoSentForTurn = false;
+                    recognition.lang = el.micLangSelect.value || sessionState.micLang;
                     try {
-                        recognition.lang = sessionState.accent === 'en-US' ? 'en-US' : 'en-IN';
                         recognition.start();
                     } catch (err) {
-                        console.error(err);
+                        resetMicUI();
+                        setLiveStatus('Could not start mic. Tap again or type your message.', true);
                     }
                 }
             });
 
-            // --- Textarea Auto-Resize & Manual Send ---
+            // Textarea helpers & manual send
             function autoResizeTextarea() {
                 el.transcriptInput.style.height = 'auto';
                 el.transcriptInput.style.height = Math.min(el.transcriptInput.scrollHeight, 96) + 'px';
             }
-            el.transcriptInput.addEventListener('input', autoResizeTextarea);
+
+            el.transcriptInput.addEventListener('input', () => {
+                autoResizeTextarea();
+                // If user types manually while auto-send timer was running, reset timer so typing isn't cut off
+                if (pauseTimer) {
+                    scheduleSingleAutoSend();
+                }
+            });
 
             el.transcriptInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     const text = el.transcriptInput.value.trim();
-                    if (text) handleUserMessage(text);
+                    if (text) {
+                        hasAutoSentForTurn = true;
+                        clearAutoSendTimer();
+                        handleUserMessage(text);
+                    }
                 }
             });
 
             el.sendTextBtn.addEventListener('click', () => {
                 const text = el.transcriptInput.value.trim();
-                if (text) handleUserMessage(text);
+                if (text) {
+                    hasAutoSentForTurn = true;
+                    clearAutoSendTimer();
+                    handleUserMessage(text);
+                }
             });
 
-            // Quick Topic Starter Chips
+            // Topic starter chips
             document.querySelectorAll('.topic-chip').forEach(chip => {
                 chip.addEventListener('click', () => {
                     const cleanTopic = chip.textContent.trim().replace(/^"|"$/g, '');
+                    hasAutoSentForTurn = true;
+                    clearAutoSendTimer();
                     handleUserMessage(cleanTopic);
                 });
             });
 
-            // --- UI Rendering Helpers ---
+            // Chat rendering
             function appendUserBubble(text) {
                 el.emptyState.classList.add('hidden');
                 const wrapper = document.createElement('div');
@@ -591,7 +844,7 @@
                 wrapper.className = 'flex justify-start animate-slide-up';
 
                 let correctionHtml = '';
-                if (data.corrected && data.corrected.toLowerCase() !== 'perfect') {
+                if (data.corrected && data.corrected.trim().toLowerCase() !== 'perfect') {
                     correctionHtml = `
                         <div class="bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3 mb-2.5 space-y-1">
                             <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
@@ -604,7 +857,7 @@
                             ${data.tip ? `<p class="text-xs text-emerald-300/80 pt-0.5">💡 ${escapeHtml(data.tip)}</p>` : ''}
                         </div>
                     `;
-                } else if (data.corrected && data.corrected.toLowerCase() === 'perfect') {
+                } else if (data.corrected && data.corrected.trim().toLowerCase() === 'perfect') {
                     correctionHtml = `
                         <div class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-lg mb-2">
                             ✨ Natural & Accurate English!
@@ -661,89 +914,138 @@
                 return div.innerHTML;
             }
 
-            // --- AI API Integration (Gemini & Groq) ---
-            async function callAI(systemPrompt, messages) {
-                if (!sessionState.apiKey) {
-                    el.setupPanel.classList.remove('hidden');
-                    throw new Error('Please enter your free API Key in the setup panel first.');
-                }
+            // AI API caller with model fallback chain
+            function getCandidateModels() {
+                const custom = (sessionState.customModel || el.customModelInput.value || '').trim()
+                    .replace(/^models\//i, '');
+                const selected = el.modelPresetSelect.value || sessionState.modelPreset;
 
                 if (sessionState.provider === 'gemini') {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(sessionState.apiKey)}`;
-                    
+                    const base = custom ? [custom, ...GEMINI_FALLBACK_MODELS] : [selected, ...GEMINI_FALLBACK_MODELS];
+                    return [...new Set(base.filter(Boolean))];
+                } else {
+                    const base = custom ? [custom, ...GROQ_FALLBACK_MODELS] : [selected, ...GROQ_FALLBACK_MODELS];
+                    return [...new Set(base.filter(Boolean))];
+                }
+            }
+
+            async function callAI(systemPrompt, messages) {
+                const activeKey = (sessionState.apiKey || el.apiKeyInput.value || '').trim();
+                if (!activeKey) {
+                    el.setupPanel.classList.remove('hidden');
+                    throw new Error('Please enter your free Gemini or Groq API key in setup first.');
+                }
+                sessionState.apiKey = activeKey;
+                updateKeyIndicator();
+
+                const modelsToTry = getCandidateModels();
+                let lastError = null;
+
+                if (sessionState.provider === 'gemini') {
                     const formattedContents = messages.map(m => ({
                         role: m.role === 'assistant' ? 'model' : 'user',
                         parts: [{ text: m.content }]
                     }));
 
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            systemInstruction: {
-                                parts: [{ text: systemPrompt }]
-                            },
-                            contents: formattedContents,
-                            generationConfig: {
-                                temperature: 0.7,
-                                maxOutputTokens: 450
+                    for (const modelName of modelsToTry) {
+                        const cleanModel = modelName.replace(/^models\//i, '');
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(activeKey)}`;
+
+                        try {
+                            const response = await fetch(url, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                                    contents: formattedContents,
+                                    generationConfig: {
+                                        temperature: 0.7,
+                                        maxOutputTokens: 450
+                                    }
+                                })
+                            });
+
+                            if (response.ok) {
+                                const data = await response.json();
+                                const outText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                                if (outText) return outText;
                             }
-                        })
-                    });
 
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData.error?.message || `Gemini API Error (${response.status})`);
+                            const errData = await response.json().catch(() => ({}));
+                            const msg = errData.error?.message || `Gemini API Error (${response.status})`;
+                            lastError = new Error(msg);
+
+                            // Retry next model only if model is not found / unsupported / deprecated
+                            const shouldFallback = response.status === 404 ||
+                                /not found|no longer available|not supported/i.test(msg);
+                            if (!shouldFallback) {
+                                throw lastError;
+                            }
+                        } catch (err) {
+                            lastError = err;
+                            if (!/not found|no longer available|not supported|404/i.test(err.message || '')) {
+                                throw err;
+                            }
+                        }
                     }
-
-                    const data = await response.json();
-                    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    throw lastError || new Error('No available Gemini model responded.');
                 } else {
-                    // Groq OpenAI-compatible Endpoint
-                    const url = 'https://api.groq.com/openai/v1/chat/completions';
                     const formattedMessages = [
                         { role: 'system', content: systemPrompt },
                         ...messages
                     ];
 
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${sessionState.apiKey}`
-                        },
-                        body: JSON.stringify({
-                            model: 'llama-3.3-70b-versatile',
-                            messages: formattedMessages,
-                            temperature: 0.7,
-                            max_tokens: 450
-                        })
-                    });
+                    for (const modelName of modelsToTry) {
+                        try {
+                            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${activeKey}`
+                                },
+                                body: JSON.stringify({
+                                    model: modelName,
+                                    messages: formattedMessages,
+                                    temperature: 0.7,
+                                    max_tokens: 450
+                                })
+                            });
 
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData.error?.message || `Groq API Error (${response.status})`);
+                            if (response.ok) {
+                                const data = await response.json();
+                                const outText = data.choices?.[0]?.message?.content || '';
+                                if (outText) return outText;
+                            }
+
+                            const errData = await response.json().catch(() => ({}));
+                            const msg = errData.error?.message || `Groq API Error (${response.status})`;
+                            lastError = new Error(msg);
+
+                            const shouldFallback = response.status === 404 || /model.*not found|decommissioned/i.test(msg);
+                            if (!shouldFallback) throw lastError;
+                        } catch (err) {
+                            lastError = err;
+                            if (!/model.*not found|decommissioned|404/i.test(err.message || '')) throw err;
+                        }
                     }
-
-                    const data = await response.json();
-                    return data.choices?.[0]?.message?.content || '';
+                    throw lastError || new Error('No available Groq model responded.');
                 }
             }
 
-            // --- Core Conversation Handler ---
+            // Core turn handler
             async function handleUserMessage(text) {
                 if (sessionState.isProcessing) return;
-                
+
+                clearAutoSendTimer();
                 stopSpeaking();
                 el.transcriptInput.value = '';
-                autoResizeTextarea();
                 finalTranscriptBuffer = '';
+                autoResizeTextarea();
 
                 appendUserBubble(text);
                 sessionState.userUtterances.push(text);
                 sessionState.conversationHistory.push({ role: 'user', content: text });
 
-                // Keep only last 10 messages in volatile context so token usage stays tiny & fast
                 if (sessionState.conversationHistory.length > 10) {
                     sessionState.conversationHistory = sessionState.conversationHistory.slice(-10);
                 }
@@ -753,6 +1055,7 @@
                 }
 
                 sessionState.isProcessing = true;
+                setLiveStatus('Thinking and preparing response...');
                 const loadingId = appendLoadingBubble();
 
                 try {
@@ -761,7 +1064,7 @@
 The user starts or continues a discussion topic. They may occasionally mix Hindi words (Hinglish) if they get stuck.
 Your job:
 1. Analyze the user's latest message for grammar, tense, preposition, or phrasing mistakes (or translate any Hinglish phrase into natural English).
-2. Respond naturally to continue the discussion. Keep your reply concise (2-3 sentences max) and ALWAYS end with an engaging follow-up question so the user speaks 70% of the time.
+2. Respond naturally to continue the discussion. Keep your reply concise (2-3 sentences max) and ALWAYS end with an engaging follow-up question so the user speaks most of the time.
 
 Respond STRICTLY in valid JSON format with these 3 keys (no markdown fences):
 {
@@ -772,12 +1075,12 @@ Respond STRICTLY in valid JSON format with these 3 keys (no markdown fences):
                         const rawResponse = await callAI(instantSystemPrompt, sessionState.conversationHistory);
                         document.getElementById(loadingId)?.remove();
 
-                        let parsed = parseAIJson(rawResponse);
+                        const parsed = parseAIJson(rawResponse);
                         sessionState.conversationHistory.push({ role: 'assistant', content: parsed.reply });
                         appendAIMessageCard(parsed);
+                        setLiveStatus('Ready — Tap "Tap to Speak" to continue the discussion.');
                         speakText(parsed.reply);
                     } else {
-                        // End Review Mode: Pure natural discussion without interrupting
                         const discussionSystemPrompt = `You are a friendly, encouraging English discussion partner.
 The user starts or continues any topic. If they mix a few Hindi words, understand the context smoothly.
 Keep your reply concise (2-3 sentences max), natural, and ALWAYS end with a thoughtful follow-up question to keep the user talking. Do NOT list grammar corrections right now—just focus on the conversation.`;
@@ -788,17 +1091,20 @@ Keep your reply concise (2-3 sentences max), natural, and ALWAYS end with a thou
                         const cleanReply = rawResponse.trim();
                         sessionState.conversationHistory.push({ role: 'assistant', content: cleanReply });
                         appendAIMessageCard({ reply: cleanReply });
+                        setLiveStatus('Ready — Tap "Tap to Speak" to continue or click "End & Review".');
                         speakText(cleanReply);
                     }
                 } catch (error) {
                     document.getElementById(loadingId)?.remove();
-                    showToast(error.message || 'Failed to connect to AI.', 'error');
+                    const errMsg = error.message || 'Failed to connect to AI.';
+                    setLiveStatus(errMsg, true);
+                    showToast(errMsg, 'error');
                 } finally {
                     sessionState.isProcessing = false;
+                    hasAutoSentForTurn = false;
                 }
             }
 
-            // Safely parse JSON even if model wraps it in markdown code blocks
             function parseAIJson(raw) {
                 try {
                     const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -808,7 +1114,7 @@ Keep your reply concise (2-3 sentences max), natural, and ALWAYS end with a thou
                         tip: obj.tip || '',
                         reply: obj.reply || raw
                     };
-                } catch (e) {
+                } catch (_) {
                     return {
                         corrected: '',
                         tip: '',
@@ -817,12 +1123,14 @@ Keep your reply concise (2-3 sentences max), natural, and ALWAYS end with a thou
                 }
             }
 
-            // --- End & Review Summary Generator ---
+            // End-of-session review summary
             el.generateReviewBtn.addEventListener('click', async () => {
                 if (sessionState.isProcessing || sessionState.userUtterances.length === 0) return;
 
+                clearAutoSendTimer();
                 stopSpeaking();
                 sessionState.isProcessing = true;
+                setLiveStatus('Reviewing your session sentences...');
                 const loadingId = appendLoadingBubble();
 
                 const reviewPrompt = `You are a supportive English speaking coach. Below are the sentences a learner spoke during a practice discussion.
@@ -840,15 +1148,21 @@ Keep it clear, encouraging, and concise.`;
                     document.getElementById(loadingId)?.remove();
                     appendEndReviewSummaryCard(summary);
                     el.endReviewBar.classList.add('hidden');
-                    // Reset utterances after review is delivered
                     sessionState.userUtterances = [];
+                    setLiveStatus('Review complete — Start a new topic anytime.');
                 } catch (error) {
                     document.getElementById(loadingId)?.remove();
-                    showToast(error.message || 'Could not generate review.', 'error');
+                    const errMsg = error.message || 'Could not generate review.';
+                    setLiveStatus(errMsg, true);
+                    showToast(errMsg, 'error');
                 } finally {
                     sessionState.isProcessing = false;
                 }
             });
+
+            // Initialize model preset options & optional persisted key on load
+            syncModelOptionsForProvider();
+            initSavedKeyIfOptedIn();
         })();
     </script>
 </body>
